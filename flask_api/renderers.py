@@ -49,6 +49,7 @@ class BaseRenderer:
 
 class JSONRenderer(BaseRenderer):
     media_type = "application/json"
+    optional_media_type_params = ("indent",)
     charset = None
 
     def render(self, data, media_type, **options):

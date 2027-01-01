@@ -39,8 +39,15 @@ class DefaultNegotiation(BaseNegotiation):
 
         for client_media_types in parse_accept_header(accept_header):
             for renderer in renderers:
-                server_media_type = MediaType(renderer.media_type)
+                optional_params = getattr(renderer, "optional_media_type_params", ())
                 for client_media_type in client_media_types:
+                    server_media_type = MediaType(renderer.media_type)
+                    # Accept renderer options without relaxing fixed parameters.
+                    for key in optional_params:
+                        if key in client_media_type.params:
+                            server_media_type.params.setdefault(
+                                key, client_media_type.params[key]
+                            )
                     if client_media_type.satisfies(server_media_type):
                         if server_media_type.precedence > client_media_type.precedence:
                             return (renderer, server_media_type)

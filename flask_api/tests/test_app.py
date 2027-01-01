@@ -190,3 +190,22 @@ class AppTests(unittest.TestCase):
             data = json.loads(response.get_data().decode("utf8"))
             expected = {"accepted_media_type": 'application/json; api-version="2.0"'}
             self.assertEqual(data, expected)
+
+    def test_json_indent_in_accept_header(self):
+        with app.test_client() as client:
+            response = client.get(
+                "/set_headers/", headers={"Accept": "application/json; indent=4"}
+            )
+        self.assertEqual(response.content_type, 'application/json; indent="4"')
+        self.assertEqual(response.data, b'{\n    "example": "content"\n}')
+
+    def test_unsupported_renderer_parameters(self):
+        with app.test_client() as client:
+            for url, accept in (
+                ("/set_headers/", "text/html; indent=4"),
+                ("/set_headers/", "application/json; unknown=4"),
+                ("/accepted_media_type/", 'application/json; api-version="3.0"'),
+            ):
+                with self.subTest(accept=accept):
+                    with self.assertRaises(exceptions.NotAcceptable):
+                        client.get(url, headers={"Accept": accept})
