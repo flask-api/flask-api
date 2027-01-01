@@ -86,6 +86,8 @@ To implement a custom renderer, you should override `BaseRenderer`, set the `.me
 
 The method should return a string or bytestring, which will be used as the body of the HTTP response.
 
+If your renderer accepts optional parameters in the `Accept` header, list their names in `optional_media_type_params`. For example, `JSONRenderer` sets `optional_media_type_params = ("indent",)` and reads the requested indentation from `media_type.params`. Parameters fixed in `media_type` still have to match when requested.
+
 The arguments passed to the `.render()` method are:
 
 **`data`**
